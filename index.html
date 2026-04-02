@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goliath Network — Built for Speed. Built for Scale.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #c8a84b;
+    --gold-light: #e8c96a;
+    --gold-dim: rgba(200,168,75,0.12);
+    --onyx: #0a0a0a;
+    --surface: #111111;
+    --surface2: #161616;
+    --border: rgba(200,168,75,0.18);
+    --text: #f0ede8;
+    --muted: #777;
+    --ff: 'Syne', sans-serif;
+    --fm: 'DM Mono', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--onyx); color: var(--text); font-family: var(--ff); overflow-x: hidden; }
+
+  /* NOISE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 52px;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.98) 0%, transparent 100%);
+  }
+  .logo { font-size: 17px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+  .logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 44px; list-style: none; }
+  .nav-links a { font-family: var(--fm); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-btn { font-family: var(--fm); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 11px 26px; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; transition: all .25s; }
+  .nav-btn:hover { background: var(--gold); color: var(--onyx); }
+
+  /* LIVE TICKER */
+  .ticker-wrap { background: var(--gold); overflow: hidden; padding: 9px 0; }
+  .ticker-track { display: inline-flex; gap: 64px; animation: tick 28s linear infinite; white-space: nowrap; }
+  .ticker-item { font-family: var(--fm); font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--onyx); flex-shrink: 0; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 140px 52px 100px; text-align: center; position: relative; overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(200,168,75,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(200,168,75,0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, black 20%, transparent 100%);
+  }
+  .orb { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(90px); }
+  .orb-a { width: 560px; height: 560px; background: radial-gradient(circle, rgba(200,168,75,0.1), transparent 65%); top: -120px; left: -140px; animation: dA 14s ease-in-out infinite alternate; }
+  .orb-b { width: 420px; height: 420px; background: radial-gradient(circle, rgba(200,168,75,0.07), transparent 65%); bottom: -60px; right: -100px; animation: dB 18s ease-in-out infinite alternate; }
+  @keyframes dA { to { transform: translate(70px, 90px); } }
+  @keyframes dB { to { transform: translate(-70px, -70px); } }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--fm); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid var(--border); padding: 9px 22px; margin-bottom: 44px;
+    position: relative; z-index: 2;
+    animation: fadeUp .7s .1s both;
+  }
+  .pulse { width: 7px; height: 7px; background: var(--gold); border-radius: 50%; animation: blip 2s ease-in-out infinite; }
+  @keyframes blip { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.3;transform:scale(.65)} }
+
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 118px); font-weight: 800; line-height: .93; letter-spacing: -0.025em;
+    text-transform: uppercase; margin-bottom: 36px; position: relative; z-index: 2;
+    animation: fadeUp .7s .3s both;
+  }
+  .h1-gold { color: var(--gold); }
+  .h1-ghost { -webkit-text-stroke: 1px rgba(200,168,75,0.35); color: transparent; }
+
+  .hero-desc {
+    font-family: var(--fm); font-size: 14px; line-height: 1.9; color: var(--muted);
+    max-width: 580px; margin: 0 auto 52px; position: relative; z-index: 2;
+    animation: fadeUp .7s .5s both;
+  }
+  .hero-cta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 2; animation: fadeUp .7s .7s both; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+
+  .btn-p {
+    padding: 16px 42px; background: var(--gold); color: var(--onyx);
+    font-family: var(--ff); font-weight: 700; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: background .25s, transform .25s;
+  }
+  .btn-p:hover { background: var(--gold-light); transform: translateY(-3px); }
+  .btn-s {
+    padding: 16px 42px; border: 1px solid var(--border);
+    color: var(--muted); font-family: var(--ff); font-weight: 600; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+    transition: border-color .25s, color .25s;
+  }
+  .btn-s:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* STATS */
+  .stats { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 36px 44px; border-right: 1px solid var(--border); transition: background .3s; }
+  .stat:last-child { border-right: none; }
+  .stat:hover { background: var(--gold-dim); }
+  .sn { font-size: 44px; font-weight: 800; color: var(--gold); line-height: 1; margin-bottom: 10px; letter-spacing: -0.02em; }
+  .sl { font-family: var(--fm); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+
+  /* SECTIONS */
+  section { padding: 108px 52px; }
+  .stag { font-family: var(--fm); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 22px; display: flex; align-items: center; gap: 14px; }
+  .stag::before { content: ''; width: 28px; height: 1px; background: var(--gold); }
+  .stitle { font-size: clamp(34px, 5vw, 58px); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; text-transform: uppercase; margin-bottom: 22px; }
+  .stitle .g { color: var(--gold); }
+  .sdesc { font-family: var(--fm); font-size: 13px; line-height: 1.95; color: var(--muted); max-width: 500px; }
+
+  /* FEATURES */
+  .features { background: var(--surface); }
+  .feat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 64px; }
+  .feat-card { background: var(--surface); padding: 52px; position: relative; overflow: hidden; transition: background .3s; }
+  .feat-card:hover { background: var(--surface2); }
+  .feat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 0; height: 2px; background: var(--gold); transition: width .45s ease; }
+  .feat-card:hover::before { width: 100%; }
+  .fnum { font-family: var(--fm); font-size: 10px; color: var(--gold); letter-spacing: 0.22em; margin-bottom: 18px; display: block; }
+  .ficon { font-size: 30px; margin-bottom: 22px; display: block; }
+  .ftitle { font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 14px; }
+  .fdesc { font-family: var(--fm); font-size: 13px; line-height: 1.85; color: var(--muted); }
+
+  /* HOW */
+  .how { background: var(--onyx); }
+  .how-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 88px; align-items: start; margin-top: 68px; }
+  .steps { display: flex; flex-direction: column; }
+  .step { display: flex; gap: 30px; padding: 34px 0; border-bottom: 1px solid var(--border); transition: background .2s; }
+  .step:first-child { border-top: 1px solid var(--border); }
+  .step-n { font-family: var(--fm); font-size: 11px; color: var(--gold); min-width: 28px; padding-top: 4px; }
+  .step-label { font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 9px; transition: color .25s; }
+  .step:hover .step-label { color: var(--gold); }
+  .step-txt { font-family: var(--fm); font-size: 12px; line-height: 1.85; color: var(--muted); }
+  .how-vis { position: sticky; top: 110px; }
+  .vis-box { background: var(--surface); border: 1px solid var(--border); padding: 52px; display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .vnode {
+    width: 88px; height: 88px; border-radius: 50%;
+    border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center;
+    font-family: var(--fm); font-size: 9px; letter-spacing: 0.1em; color: var(--gold);
+    text-align: center; text-transform: uppercase; line-height: 1.3;
+    box-shadow: 0 0 18px rgba(200,168,75,0.15);
+    position: relative; z-index: 1;
+  }
+  .vline { width: 2px; height: 36px; position: relative; overflow: hidden; background: rgba(200,168,75,0.15); }
+  .vline::after { content: ''; position: absolute; top: -100%; left: 0; width: 100%; height: 100%; background: var(--gold); animation: flow 1.8s ease-in-out infinite; }
+  @keyframes flow { to { top: 200%; } }
+
+  /* USE CASES */
+  .usecases { background: var(--surface2); }
+  .uc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 64px; }
+  .uc-card { background: var(--surface); border: 1px solid var(--border); padding: 38px; position: relative; overflow: hidden; transition: border-color .3s, transform .3s; }
+  .uc-card:hover { border-color: var(--gold); transform: translateY(-5px); }
+  .uc-icon { font-size: 26px; margin-bottom: 20px; display: block; }
+  .uc-title { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .uc-desc { font-family: var(--fm); font-size: 12px; line-height: 1.85; color: var(--muted); }
+  .uc-arrow { position: absolute; bottom: 28px; right: 28px; color: var(--gold); font-size: 16px; opacity: 0; transition: opacity .3s, transform .3s; transform: translateX(-8px); }
+  .uc-card:hover .uc-arrow { opacity: 1; transform: translateX(0); }
+
+  /* TOKEN */
+  .token { background: var(--onyx); }
+  .tok-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 88px; align-items: center; margin-top: 64px; }
+  .coin-wrap { display: flex; justify-content: center; }
+  .coin {
+    width: 230px; height: 230px; border-radius: 50%;
+    background: conic-gradient(var(--gold) 0deg, var(--gold-light) 90deg, #d4a940 180deg, #8a6820 270deg, var(--gold) 360deg);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 70px rgba(200,168,75,0.22), inset 0 0 50px rgba(0,0,0,0.45);
+    animation: coinR 14s linear infinite;
+  }
+  @keyframes coinR { from{transform:rotateY(0)} to{transform:rotateY(360deg)} }
+  .coin-inner {
+    width: 170px; height: 170px; border-radius: 50%; background: var(--onyx);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    animation: coinR 14s linear infinite reverse;
+  }
+  .coin-sym { font-size: 44px; font-weight: 800; color: var(--gold); letter-spacing: -0.02em; }
+  .coin-name { font-family: var(--fm); font-size: 9px; letter-spacing: 0.22em; color: var(--muted); text-transform: uppercase; }
+  .tok-rows { display: flex; flex-direction: column; }
+  .tok-row { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--border); }
+  .tok-row:last-child { border: none; }
+  .tok-k { font-family: var(--fm); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .tok-v { font-size: 17px; font-weight: 700; color: var(--gold); }
+
+  /* CTA */
+  .cta { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: center; padding: 108px 52px; position: relative; overflow: hidden; }
+  .cta::before { content: 'GOLIATH'; position: absolute; font-size: 200px; font-weight: 800; top: 50%; left: 50%; transform: translate(-50%,-50%); color: rgba(200,168,75,0.025); letter-spacing: -0.05em; pointer-events: none; white-space: nowrap; }
+  .cta h2 { font-size: clamp(34px, 5vw, 62px); font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em; margin-bottom: 18px; position: relative; }
+  .cta p { font-family: var(--fm); font-size: 13px; color: var(--muted); margin-bottom: 48px; position: relative; }
+  .cta-btns { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; position: relative; }
+
+  /* FOOTER */
+  footer { background: var(--onyx); border-top: 1px solid var(--border); padding: 44px 52px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; }
+  .fl { font-size: 15px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+  .flinks { display: flex; gap: 32px; list-style: none; }
+  .flinks a { font-family: var(--fm); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color .2s; }
+  .flinks a:hover { color: var(--gold); }
+  .fc { font-family: var(--fm); font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+
+  /* Scroll animations */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media(max-width:768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 64px 24px; }
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .feat-grid, .how-wrap, .uc-grid, .tok-wrap { grid-template-columns: 1fr; }
+    .how-vis { position: static; }
+    footer { flex-direction: column; align-items: flex-start; }
+    .flinks { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Goliath<span>Net</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Protocol</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#usecases">Use Cases</a></li>
+    <li><a href="#token">XCN Token</a></li>
+  </ul>
+  <a href="https://app.onyx.org" target="_blank" class="nav-btn">Launch App</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="hero-badge"><span class="pulse"></span>Mainnet Live — March 28, 2026</div>
+  <h1>
+    <div>The</div>
+    <div class="h1-gold">Goliath</div>
+    <div class="h1-ghost">Network</div>
+  </h1>
+  <p class="hero-desc">A Layer-1 blockchain engineered for financial institutions. 100,000 TPS. Instant finality. Native XCN staking. Interoperable with Ethereum — live now.</p>
+  <div class="hero-cta">
+    <a href="https://app.onyx.org" target="_blank" class="btn-p">Start Staking</a>
+    <a href="https://goliath.net" target="_blank" class="btn-s">Read the Docs</a>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span class="ticker-item">⬡ Goliath Mainnet — Now Live</span>
+    <span class="ticker-item">⬡ 100,000 Transactions Per Second</span>
+    <span class="ticker-item">⬡ Instant Finality</span>
+    <span class="ticker-item">⬡ XCN Liquid Staking Active</span>
+    <span class="ticker-item">⬡ Bridge: ETH ↔ Goliath</span>
+    <span class="ticker-item">⬡ PoS Consensus · aBFT Security</span>
+    <span class="ticker-item">⬡ Goliath Mainnet — Now Live</span>
+    <span class="ticker-item">⬡ 100,000 Transactions Per Second</span>
+    <span class="ticker-item">⬡ Instant Finality</span>
+    <span class="ticker-item">⬡ XCN Liquid Staking Active</span>
+    <span class="ticker-item">⬡ Bridge: ETH ↔ Goliath</span>
+    <span class="ticker-item">⬡ PoS Consensus · aBFT Security</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stats-grid">
+    <div class="stat reveal"><div class="sn">100K</div><div class="sl">Transactions / Second</div></div>
+    <div class="stat reveal"><div class="sn">&lt;1s</div><div class="sl">Transaction Finality</div></div>
+    <div class="stat reveal"><div class="sn">aBFT</div><div class="sl">Consensus Mechanism</div></div>
+    <div class="stat reveal"><div class="sn">48.4B</div><div class="sl">XCN Max Supply</div></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="stag">Protocol</div>
+  <h2 class="stitle">Not Just Fast.<br>Built <span class="g">Different</span>.</h2>
+  <p class="sdesc">Goliath rethinks what a financial blockchain should be — not a compromise between speed and security, but both, without limits.</p>
+  <div class="feat-grid">
+    <div class="feat-card reveal">
+      <span class="fnum">01</span>
+      <span class="ficon">⚡</span>
+      <div class="ftitle">100,000 TPS</div>
+      <p class="fdesc">Goliath matches and surpasses Visa's payment network throughput, delivering institutional-grade transaction capacity for DeFi at scale.</p>
+    </div>
+    <div class="feat-card reveal">
+      <span class="fnum">02</span>
+      <span class="ficon">🔒</span>
+      <div class="ftitle">aBFT Security</div>
+      <p class="fdesc">Asynchronous Byzantine Fault Tolerance keeps the network live and secure under adversarial conditions — no delays, no forks, no compromises.</p>
+    </div>
+    <div class="feat-card reveal">
+      <span class="fnum">03</span>
+      <span class="ficon">🌐</span>
+      <div class="ftitle">Ethereum Interop</div>
+      <p class="fdesc">XCN lives natively on Ethereum and bridges seamlessly to Goliath. Use both networks without switching ecosystems or fragmenting liquidity.</p>
+    </div>
+    <div class="feat-card reveal">
+      <span class="fnum">04</span>
+      <span class="ficon">🏦</span>
+      <div class="ftitle">Institution-Ready</div>
+      <p class="fdesc">Designed for enterprise demands — predictable uptime, regulatory alignment, and infrastructure that scales under real financial pressure.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="stag">How It Works</div>
+  <h2 class="stitle">From <span class="g">Ethereum</span><br>to Goliath</h2>
+  <div class="how-wrap">
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-n">01</div>
+        <div>
+          <div class="step-label">Hold XCN on Ethereum</div>
+          <p class="step-txt">XCN remains the native ERC-20 token on Ethereum. Your existing holdings carry full value across both networks.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-n">02</div>
+        <div>
+          <div class="step-label">Bridge to Goliath</div>
+          <p class="step-txt">Use the native bridge in the Onyx App to move XCN, ETH, or USDC between Ethereum and Goliath — fast, secure, no third-parties.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-n">03</div>
+        <div>
+          <div class="step-label">Stake &amp; Earn</div>
+          <p class="step-txt">Liquid staking is live. Rewards auto-accrue through a cumulative index. No manual claiming — unstake anytime to receive principal plus all rewards.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-n">04</div>
+        <div>
+          <div class="step-label">Govern with XCN</div>
+          <p class="step-txt">Staked XCN grants DAO voting weight. Shape protocol upgrades, economic parameters, and treasury allocation across both chains.</p>
+        </div>
+      </div>
+    </div>
+    <div class="how-vis">
+      <div class="vis-box">
+        <div class="vnode">Ethereum<br>ERC-20</div>
+        <div class="vline"></div>
+        <div class="vnode">Native<br>Bridge</div>
+        <div class="vline"></div>
+        <div class="vnode">Goliath<br>L1</div>
+        <div class="vline"></div>
+        <div class="vnode">Liquid<br>Staking</div>
+        <div class="vline"></div>
+        <div class="vnode">Auto<br>Rewards</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="usecases" id="usecases">
+  <div class="stag">Use Cases</div>
+  <h2 class="stitle">Real World.<br><span class="g">Real Utility</span>.</h2>
+  <p class="sdesc">Goliath is designed for industries that demand uncompromising performance — not just crypto experiments.</p>
+  <div class="uc-grid">
+    <div class="uc-card reveal">
+      <span class="uc-icon">💸</span>
+      <div class="uc-title">Cross-Border Payments</div>
+      <p class="uc-desc">Settle international transactions in under a second. Goliath's throughput handles global payment corridors without congestion.</p>
+      <span class="uc-arrow">→</span>
+    </div>
+    <div class="uc-card reveal">
+      <span class="uc-icon">🏛️</span>
+      <div class="uc-title">Institutional DeFi</div>
+      <p class="uc-desc">Banks and financial institutions lend, borrow, and manage liquidity on-chain with enterprise-grade reliability and compliance.</p>
+      <span class="uc-arrow">→</span>
+    </div>
+    <div class="uc-card reveal">
+      <span class="uc-icon">📦</span>
+      <div class="uc-title">Supply Chain</div>
+      <p class="uc-desc">Track and verify goods movement with an immutable, high-speed ledger that won't bottleneck your logistics or operations.</p>
+      <span class="uc-arrow">→</span>
+    </div>
+    <div class="uc-card reveal">
+      <span class="uc-icon">🏥</span>
+      <div class="uc-title">Healthcare Audit</div>
+      <p class="uc-desc">Store and verify medical records and audit trails with tamper-proof, instantly accessible blockchain infrastructure.</p>
+      <span class="uc-arrow">→</span>
+    </div>
+    <div class="uc-card reveal">
+      <span class="uc-icon">🪙</span>
+      <div class="uc-title">RWA Tokenization</div>
+      <p class="uc-desc">Tokenize bonds, real estate, and funds with Goliath as the settlement layer — aligned with SEC RWA tokenization initiatives.</p>
+      <span class="uc-arrow">→</span>
+    </div>
+    <div class="uc-card reveal">
+      <span class="uc-icon">🤖</span>
+      <div class="uc-title">AI Agent Automation</div>
+      <p class="uc-desc">The Onyx AI Agent uses XCN on Goliath to autonomously execute smart contracts, transfers, and full DeFi workflows.</p>
+      <span class="uc-arrow">→</span>
+    </div>
+  </div>
+</section>
+
+<!-- TOKEN -->
+<section class="token" id="token">
+  <div class="stag">XCN Token</div>
+  <h2 class="stitle">The <span class="g">Engine</span><br>of Goliath</h2>
+  <div class="tok-wrap">
+    <div class="coin-wrap reveal">
+      <div class="coin">
+        <div class="coin-inner">
+          <div class="coin-sym">XCN</div>
+          <div class="coin-name">Onyxcoin</div>
+        </div>
+      </div>
+    </div>
+    <div class="tok-rows">
+      <div class="tok-row reveal"><div class="tok-k">Token Name</div><div class="tok-v">Onyxcoin</div></div>
+      <div class="tok-row reveal"><div class="tok-k">Ticker</div><div class="tok-v">$XCN</div></div>
+      <div class="tok-row reveal"><div class="tok-k">Network</div><div class="tok-v">Ethereum + Goliath</div></div>
+      <div class="tok-row reveal"><div class="tok-k">Max Supply</div><div class="tok-v">48.4 Billion</div></div>
+      <div class="tok-row reveal"><div class="tok-k">Utility</div><div class="tok-v">Gas · Staking · Governance</div></div>
+      <div class="tok-row reveal"><div class="tok-k">Liquid Staking</div><div class="tok-v">Live on Goliath</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta">
+  <h2>Ready to Build on <span style="color:var(--gold)">Goliath?</span></h2>
+  <p>The mainnet is live. Validators are joining. The future is being written now.</p>
+  <div class="cta-btns">
+    <a href="https://app.onyx.org" target="_blank" class="btn-p">Open Onyx App</a>
+    <a href="https://goliath.net" target="_blank" class="btn-s">Mainnet Docs</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fl">GoliathNet</div>
+  <ul class="flinks">
+    <li><a href="https://onyx.org" target="_blank">onyx.org</a></li>
+    <li><a href="https://app.onyx.org" target="_blank">App</a></li>
+    <li><a href="https://goliath.net" target="_blank">Docs</a></li>
+    <li><a href="https://x.com/Onyx" target="_blank">Twitter / X</a></li>
+    <li><a href="https://community.onyx.org" target="_blank">Community</a></li>
+  </ul>
+  <div class="fc">© 2026 Goliath Network · Powered by $XCN</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
